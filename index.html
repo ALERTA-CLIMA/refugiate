@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REFUGIATE - Corrientes</title>
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#0f172a;color:white;text-align:center}
+header{padding:20px;background:#dc2626}
+h1{margin:0;font-size:32px} p{opacity:.9}
+.card{background:white;color:#111;margin:15px;padding:18px;border-radius:16px;text-align:left}
+.btn{display:block;background:#dc2626;color:white;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:10px}
+.btn2{background:#2563eb} .btn3{background:#16a34a}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-top:8px;box-sizing:border-box}
+</style>
+</head>
+<body>
+<header><h1>🛟 REFUGIATE</h1><p>Corrientes - Ayuda en inundación</p><p id="clima">Cargando clima...</p></header>
+<div class="card"><h3>🚨 ¿Estás en peligro ahora?</h3><p>Llamá a Emergencias o Defensa Civil</p><a class="btn" href="tel:911">📞 LLAMAR 911</a><a class="btn btn2" href="tel:103">📞 DEFENSA CIVIL 103</a></div>
+<div class="card"><h3>📍 ¿Dónde estás?</h3><p>Escribí tu barrio o dirección</p><input id="ubi" placeholder="Ej: Barrio 17 de Agosto, Corrientes"><a class="btn btn3" href="#" onclick="buscar()">🔍 VER REFUGIOS CERCA MIO</a><p id="res"></p></div>
+<div class="card"><h3>🏠 Refugios en Corrientes</h3><p>• Club San Martín - Salta 1200<br>• Escuela N° 2 - 9 de Julio 800<br>• Polideportivo Municipal<br>• Iglesia Catedral - 25 de Mayo</p><a class="btn btn2" href="https://www.google.com/maps/search/refugios+Corrientes+Argentina">🗺️ ABRIR MAPA</a></div>
+<div class="card"><h3>🎒 Mochila de emergencia</h3><p>✅ Agua - Documentos en bolsa - Linterna - Medicamentos - Ropa seca - Cargador</p></div>
+<script>
+function buscar(){var v=document.getElementById('ubi').value;document.getElementById('res').innerHTML='Buscando refugios cerca de: <b>'+v+'</b>... <br><a href="https://www.google.com/maps/search/refugios+cerca+de+'+encodeURIComponent(v)+'">👉 TOCA ACA PARA VER MAPA</a>';}
+fetch('https://api.open-meteo.com/v1/forecast?latitude=-27.47&longitude=-58.83&current=temperature_2m,precipitation,weather_code&hourly=precipitation_probability&timezone=America%2FArgentina%2FCordoba').then(r=>r.json()).then(d=>{document.getElementById('clima').innerHTML='🌡️ '+d.current.temperature_2m+'°C - Lluvia: '+d.current.precipitation+'mm - Prob. lluvia: '+d.hourly.precipitation_probability[0]+'%';}).catch(()=>{document.getElementById('clima').innerHTML='Clima no disponible';});
+</script>
+</body>
+</html>
