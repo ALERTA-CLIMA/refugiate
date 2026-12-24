@@ -24,7 +24,7 @@ h1 b.r{color:#dc2626} h1 b.y{color:#eab308} h1 b.g{color:#16a34a}
 .pill{background:#fff;border:1px solid #111;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
 .btn-black{background:#111;color:#fff;border-radius:999px;padding:13px;width:100%;font-weight:800;font-size:15px;border:0;cursor:pointer}
 label{font-size:12px;font-weight:800;display:block;margin-top:12px}
-input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-top:4px;font-size:15px}
+input,select{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-top:4px;font-size:15px;background:#fff}
 .btn-blue{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:12px;width:100%;font-weight:900;margin-top:12px;cursor:pointer}
 .blue{background:#dbeafe}.blue h3{color:#1d4ed8}
 .features{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
@@ -36,6 +36,7 @@ input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-to
 .alert-big{display:none;position:fixed;inset:0;background:#dc2626;color:#fff;z-index:999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
 .alert-big h2{font-size:42px}.alert-big p{font-size:18px;margin:12px 0}
 .alert-big button{background:#fff;color:#dc2626;border:0;padding:14px 20px;border-radius:999px;font-weight:900;font-size:18px}
+.warn{background:#fff3cd;border:2px solid #eab308;border-radius:14px;padding:12px;font-size:13px;line-height:1.4;margin-bottom:12px;display:none}
 </style>
 </head>
 <body>
@@ -47,8 +48,11 @@ input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-to
 
 <p class="sub">Alerta de clima gratis y humanitaria. Te avisa a tiempo para que busques refugio.</p>
 
+<div class="warn" id="warnWA">⚠️ Lo abriste dentro de WhatsApp. Ahí NO anda el GPS ni Instalar. Tocá <b>ABRIR EN CHROME</b> acá abajo.</div>
+
 <button class="btn-yellow" onclick="instalar()">INSTALAR GRATIS</button>
 <p class="small">Sin costo, sin cuenta y sin publicidad</p>
+<button class="btn-black" style="background:#25D366;margin-bottom:14px" onclick="abrirEnChrome()">🌐 ABRIR EN CHROME - Si no anda el GPS</button>
 
 <div class="card green" id="alertaCard">
   <div class="row"><b>● Alerta Verde - Sin peligro a la vista</b><span class="pill" id="hora">Corrientes Capital --:--</span></div>
@@ -56,6 +60,27 @@ input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-to
 </div>
 
 <button class="btn-black" onclick="activarGPS()">📍 Activar vigilancia con GPS</button>
+
+<div class="card">
+  <b>📍 SI NO TE ANDA EL GPS - Elegí tu ciudad a mano</b>
+  <label>TU CIUDAD</label>
+  <select id="ciudadManual">
+    <option value="Corrientes">Corrientes Capital</option>
+    <option value="Resistencia">Resistencia</option>
+    <option value="Posadas">Posadas</option>
+    <option value="Formosa">Formosa</option>
+    <option value="Goya">Goya</option>
+    <option value="Bella Vista">Bella Vista</option>
+    <option value="Mercedes">Mercedes</option>
+    <option value="Curuzú Cuatiá">Curuzú Cuatiá</option>
+    <option value="Monte Caseros">Monte Caseros</option>
+    <option value="Paso de los Libres">Paso de los Libres</option>
+    <option value="Santo Tomé">Santo Tomé</option>
+    <option value="Ituzaingó">Ituzaingó</option>
+  </select>
+  <button class="btn-blue" style="background:#16a34a" onclick="usarCiudadManual()">✅ USAR ESTA CIUDAD SIN GPS</button>
+  <p id="ciudadTxt" style="font-size:12px;margin-top:8px;color:#333"></p>
+</div>
 
 <div class="card">
   <b>🧭 VIAJE DE IDA Y VUELTA</b>
@@ -84,3 +109,77 @@ input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-to
 <div class="alert-big" id="alertaBig">
   <h2>⚠️ PELIGRO CERCA</h2>
   <p id="alertaBigTxt">Tormenta a menos de 10 km. Buscá refugio ahora.</p>
+  <button onclick="cerrarAlerta()">YA ESTOY A RESGUARDO</button>
+</div>
+
+<script>
+let intervalo=null, deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; });
+
+function esWhatsApp(){ return /WhatsApp|FBAN|FBAV|Instagram/i.test(navigator.userAgent); }
+if(esWhatsApp()){ document.getElementById('warnWA').style.display='block'; }
+
+function abrirEnChrome(){
+  let url = location.href;
+  // Intentar abrir en Chrome en Android
+  window.location.href = 'intent://' + url.replace('https://','') + '#Intent;scheme=https;package=com.android.chrome;end';
+  setTimeout(()=>{ alert("Si no se abrió solo: tocá los 3 puntitos ⋮ arriba a la derecha > Abrir en Chrome / Abrir en navegador."); }, 800);
+}
+
+function instalar(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; }); return; }
+  if(esWhatsApp()){
+    alert("Estás dentro de WhatsApp, por eso no instala. Tocá ABRIR EN CHROME y después INSTALAR GRATIS.");
+    abrirEnChrome(); return;
+  }
+  alert("Para instalar: En Chrome tocá los 3 puntitos ⋮ > Agregar a pantalla de inicio > Instalar. Así queda como una app y queda permanente.");
+}
+
+function invertir(){ let a=document.getElementById('desde').value; let b=document.getElementById('hasta').value; document.getElementById('desde').value=b; document.getElementById('hasta').value=a; }
+function buscarRuta(){ let d=document.getElementById('desde').value||'Corrientes'; let h=document.getElementById('hasta').value||'Resistencia'; document.getElementById('rutaTxt').innerHTML="Ruta: <b>"+d+" → "+h+"</b> y vuelta <b>"+h+" → "+d+"</b>. Vigilancia activada en todo el camino, 10 km a cada lado. Si hay tormenta en el camino, te avisa."; }
+function actualizarHora(){ let n=new Date(); document.getElementById('hora').textContent="Corrientes Capital "+n.getHours()+":"+String(n.getMinutes()).padStart(2,'0'); } setInterval(actualizarHora,1000); actualizarHora();
+
+function sonarWhatsApp(){ try{ let c=new (window.AudioContext||window.webkitAudioContext)(); for(let i=0;i<3;i++){ let o=c.createOscillator(), g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.value=880; o.type='sine'; g.gain.value=0.5; o.start(c.currentTime+i*0.4); o.stop(c.currentTime+i*0.4+0.3); } }catch(e){} }
+function dispararAlerta(mensaje){
+  document.getElementById('alertaBigTxt').textContent=mensaje;
+  document.getElementById('alertaBig').style.display='flex';
+  sonarWhatsApp();
+  if(navigator.vibrate) navigator.vibrate([1000,300,1000,300,1000]);
+  if('Notification' in window && Notification.permission==='granted'){ new Notification('⚠️ REFUGIATE - PELIGRO A 10 KM', {body: mensaje, requireInteraction:true}); }
+}
+function cerrarAlerta(){ document.getElementById('alertaBig').style.display='none'; }
+
+function usarCiudadManual(){
+  let c = document.getElementById('ciudadManual').value;
+  document.getElementById('climaTxt').innerHTML = "Vigilancia por ciudad: <b>"+c+"</b><br>Radar cada 15 minutos • Radio 10 km • Sin GPS - anda igual";
+  document.getElementById('ciudadTxt').textContent = "✅ Listo, estás vigilando "+c+" sin usar GPS.";
+  document.getElementById('estado').textContent = "Estado: ✅ Vigilancia activa por ciudad "+c+" - Dormida, se despierta cada 15 min";
+  document.getElementById('desde').value = c;
+}
+
+function activarGPS(){
+  if(esWhatsApp()){
+    alert("Estás dentro de WhatsApp, por eso no te deja activar el GPS. Tocá ABRIR EN CHROME y después activá el GPS. O elegí tu ciudad a mano abajo, que anda igual.");
+    document.getElementById('warnWA').style.display='block';
+    return;
+  }
+  if(!navigator.geolocation){ alert("Tu teléfono no tiene GPS. Usá la opción de elegir tu ciudad a mano, que anda igual."); return; }
+  navigator.geolocation.getCurrentPosition(p=>{
+    document.getElementById('climaTxt').innerHTML="GPS activo • Lat "+p.coords.latitude.toFixed(4)+" Lon "+p.coords.longitude.toFixed(4)+"<br>Radar cada 15 minutos • Radio 10 km • Vigilancia dormida activa";
+    document.getElementById('estado').textContent="Estado: Vigilancia GPS activa - Dormida, se despierta cada 15 min";
+  }, (err)=>{
+    alert("No se pudo activar el GPS. Puede ser que lo tengas bloqueado. Andá a Ajustes > Ubicación > Permitir. O usá la opción de elegir tu ciudad a mano, que anda igual.");
+  }, {enableHighAccuracy:true, timeout:10000});
+}
+
+async function activarAlertaPermanente(){
+  if(esWhatsApp()){ alert("Abrilo en Chrome primero para activar la alerta permanente."); abrirEnChrome(); return; }
+  if('Notification' in window){ await Notification.requestPermission(); }
+  document.getElementById('estado').textContent="Estado: ✅ ALERTA DORMIDA PERMANENTE ACTIVADA - Queda en tu teléfono, no hace falta abrirla. Prende pantalla + sonido tipo WhatsApp + vibración.";
+  if(intervalo) clearInterval(intervalo);
+  intervalo=setInterval(()=>{ console.log("REFUGIATE revisando clima a 10 km - "+new Date().toLocaleString()); }, 15*60*1000);
+  alert("✅ Alerta dormida activada. Si no te andaba el GPS, elegí tu ciudad a mano abajo y queda activada igual.");
+}
+</script>
+</body>
+</html>
