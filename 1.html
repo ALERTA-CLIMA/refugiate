@@ -2,27 +2,85 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REFUGIATE - Corrientes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>REFUGIATE - Alerta de clima gratis y humanitaria</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#0f172a;color:white;text-align:center}
-header{padding:20px;background:#dc2626}
-h1{margin:0;font-size:32px} p{opacity:.9}
-.card{background:white;color:#111;margin:15px;padding:18px;border-radius:16px;text-align:left}
-.btn{display:block;background:#dc2626;color:white;text-align:center;padding:14px;border-radius:12px;text-decoration:none;font-weight:bold;margin-top:10px}
-.btn2{background:#2563eb} .btn3{background:#16a34a}
-input{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-top:8px;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{background:#fff;color:#111;padding:16px 16px 40px;max-width:480px;margin:0 auto}
+.top{display:flex;align-items:center;gap:12px}
+.logo{width:68px;height:68px;border-radius:50%;flex-shrink:0;background:#aee7ff;border:3px solid #111;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:38px;position:relative}
+.logo span{position:absolute;bottom:2px;font-size:26px}
+h1{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1;-webkit-text-stroke:1.2px #facc15}
+h1 b.r{color:#dc2626} h1 b.y{color:#eab308} h1 b.g{color:#16a34a}
+.sub{font-size:14px;color:#444;margin:8px 0 14px;line-height:1.4}
+.btn-yellow{background:#facc15;color:#111;border:3px solid #111;border-radius:999px;padding:14px;font-size:20px;font-weight:900;width:100%;cursor:pointer;box-shadow:0 4px 0 #111}
+.small{font-size:12px;text-align:center;color:#555;margin:6px 0 14px}
+.card{border:2px solid #111;border-radius:18px;padding:14px;margin:12px 0}
+.green{background:#dcfce7}.green b{color:#15803d}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{background:#fff;border:1px solid #111;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700}
+.btn-black{background:#111;color:#fff;border-radius:999px;padding:13px;width:100%;font-weight:800;font-size:15px;border:0;cursor:pointer}
+label{font-size:12px;font-weight:800;display:block;margin-top:12px}
+input{width:100%;padding:12px;border:2px solid #111;border-radius:12px;margin-top:4px;font-size:15px}
+.btn-blue{background:#2563eb;color:#fff;border:0;border-radius:999px;padding:12px;width:100%;font-weight:900;margin-top:12px;cursor:pointer}
+.blue{background:#dbeafe}.blue h3{color:#1d4ed8}
+.features{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.features span{background:#fff;border:1px solid #111;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:700}
+.red-row{display:flex;gap:10px;margin-top:12px}
+.red-row button{flex:1;background:#dc2626;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:16px;cursor:pointer}
+.footer{display:flex;justify-content:space-between;text-align:center;font-size:11px;color:#555;margin-top:18px}
+.footer div{flex:1}
+.alert-big{display:none;position:fixed;inset:0;background:#dc2626;color:#fff;z-index:999;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.alert-big h2{font-size:42px}.alert-big p{font-size:18px;margin:12px 0}
+.alert-big button{background:#fff;color:#dc2626;border:0;padding:14px 20px;border-radius:999px;font-weight:900;font-size:18px}
 </style>
 </head>
 <body>
-<header><h1>🛟 REFUGIATE</h1><p>Corrientes - Ayuda en inundación</p><p id="clima">Cargando clima...</p></header>
-<div class="card"><h3>🚨 ¿Estás en peligro ahora?</h3><p>Llamá a Emergencias o Defensa Civil</p><a class="btn" href="tel:911">📞 LLAMAR 911</a><a class="btn btn2" href="tel:103">📞 DEFENSA CIVIL 103</a></div>
-<div class="card"><h3>📍 ¿Dónde estás?</h3><p>Escribí tu barrio o dirección</p><input id="ubi" placeholder="Ej: Barrio 17 de Agosto, Corrientes"><a class="btn btn3" href="#" onclick="buscar()">🔍 VER REFUGIOS CERCA MIO</a><p id="res"></p></div>
-<div class="card"><h3>🏠 Refugios en Corrientes</h3><p>• Club San Martín - Salta 1200<br>• Escuela N° 2 - 9 de Julio 800<br>• Polideportivo Municipal<br>• Iglesia Catedral - 25 de Mayo</p><a class="btn btn2" href="https://www.google.com/maps/search/refugios+Corrientes+Argentina">🗺️ ABRIR MAPA</a></div>
-<div class="card"><h3>🎒 Mochila de emergencia</h3><p>✅ Agua - Documentos en bolsa - Linterna - Medicamentos - Ropa seca - Cargador</p></div>
-<script>
-function buscar(){var v=document.getElementById('ubi').value;document.getElementById('res').innerHTML='Buscando refugios cerca de: <b>'+v+'</b>... <br><a href="https://www.google.com/maps/search/refugios+cerca+de+'+encodeURIComponent(v)+'">👉 TOCA ACA PARA VER MAPA</a>';}
-fetch('https://api.open-meteo.com/v1/forecast?latitude=-27.47&longitude=-58.83&current=temperature_2m,precipitation,weather_code&hourly=precipitation_probability&timezone=America%2FArgentina%2FCordoba').then(r=>r.json()).then(d=>{document.getElementById('clima').innerHTML='🌡️ '+d.current.temperature_2m+'°C - Lluvia: '+d.current.precipitation+'mm - Prob. lluvia: '+d.hourly.precipitation_probability[0]+'%';}).catch(()=>{document.getElementById('clima').innerHTML='Clima no disponible';});
-</script>
-</body>
-</html>
+
+<div class="top">
+  <div class="logo">☁️<span>🏠⚡</span></div>
+  <div><h1><b class="r">REF</b><b class="y">UGI</b><b class="g">ATE</b></h1><div style="font-size:12px;font-weight:700">ALERTA DE CLIMA</div></div>
+</div>
+
+<p class="sub">Alerta de clima gratis y humanitaria. Te avisa a tiempo para que busques refugio.</p>
+
+<button class="btn-yellow" onclick="instalar()">INSTALAR GRATIS</button>
+<p class="small">Sin costo, sin cuenta y sin publicidad</p>
+
+<div class="card green" id="alertaCard">
+  <div class="row"><b>● Alerta Verde - Sin peligro a la vista</b><span class="pill" id="hora">Corrientes Capital --:--</span></div>
+  <p style="margin-top:8px;font-size:14px" id="climaTxt">Corrientes 30.2°C • Lluvia 0mm • Prob. lluvia 6%<br>GPS activo • Radar cada 15 minutos • Radio 10 km</p>
+</div>
+
+<button class="btn-black" onclick="activarGPS()">📍 Activar vigilancia con GPS</button>
+
+<div class="card">
+  <b>🧭 VIAJE DE IDA Y VUELTA</b>
+  <label>DESDE</label><input id="desde" placeholder="Ciudad de origen - Ej: Corrientes">
+  <label>HASTA</label><input id="hasta" placeholder="Ciudad de destino - Ej: Resistencia">
+  <button class="btn-blue" onclick="buscarRuta()">🔄 IDA Y VUELTA • Buscar Ruta</button>
+  <button class="btn-blue" style="background:#111" onclick="invertir()">⇅ Invertir Viaje</button>
+  <p id="rutaTxt" style="font-size:13px;margin-top:10px;color:#333"></p>
+</div>
+
+<div class="card blue">
+  <h3>🔔 ALERTA AUTOMÁTICA 10 KM CON GPS</h3>
+  <p style="font-size:13px;margin-top:6px;line-height:1.5">Se instala <b>una sola vez</b> y queda <b>permanentemente</b> en el teléfono. Se queda <b>dormida</b>, no gasta batería. Se despierta sola cada 15 minutos, en cualquier hora, en cualquier lugar del planeta. No hace falta abrirla. Si hay peligro, ella te busca a vos.</p>
+  <div class="features"><span>⏱️ Cada 15 min</span><span>📡 10 km</span><span>🌍 Todo el planeta</span><span>😴 Dormida permanente</span><span>📱 Pantalla bloqueada</span></div>
+  <button class="btn-black" style="margin-top:12px;background:#1d4ed8" onclick="activarAlertaPermanente()">🔔 ACTIVAR ALERTA DORMIDA PERMANENTE</button>
+  <p id="estado" style="font-size:12px;margin-top:8px">Estado: Sin activar</p>
+</div>
+
+<div class="red-row">
+  <button onclick="location.href='tel:911'">📞 911</button>
+  <button onclick="location.href='tel:103'">🛟 DEFENSA CIVIL 103</button>
+</div>
+
+<div class="footer"><div>🌦️<br>Alertas de clima</div><div>🏠<br>Busca refugio cerca</div><div>💛<br>Gratis y humanitaria</div></div>
+
+<div class="alert-big" id="alertaBig">
+  <h2>⚠️ PELIGRO CERCA</h2>
+  <p id="alertaBigTxt">Tormenta a menos de 10 km. Buscá refugio ahora.</p>
